@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: silver_ohlcv
+    description: "Cleaned OHLCV with technical indicators (MA20, MA50, RSI-14, Bollinger Bands)"
+    columns:
+      - name: ticker
+        tests:
+          - not_null
+      - name: trade_date
+        tests:
+          - not_null
+      - name: close
+        tests:
+          - not_null
+      - name: rsi_14
+        description: "RSI-14 should be between 0-100"
+        tests:
+          - accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: silver_sentiment
+    columns:
+      - name: ticker
+        tests:
+          - not_null
+      - name: sentiment_label
+        tests:
+          - accepted_values:
+              values: ["positive", "negative", "neutral"]

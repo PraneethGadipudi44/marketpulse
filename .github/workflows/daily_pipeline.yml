@@ -1,0 +1,63 @@
+name: Daily Pipeline
+
+on:
+  schedule:
+    # 6PM ET = 22:00 UTC on weekdays
+    - cron: "0 22 * * 1-5"
+  workflow_dispatch:  # manual trigger from GitHub UI
+
+jobs:
+  ingest-and-transform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # ── Bronze: ingest raw data ──────────────────────────────────────────
+      - name: Run ingestion pipeline (Bronze)
+        run: python -m ingestion.pipeline
+
+      # ── Silver + Gold: dbt run ───────────────────────────────────────────
+      - name: Run dbt transformations
+        working-directory: dbt_project
+        env:
+          BRONZE_DIR: "../data/bronze"
+          MARKETPULSE_DB: "../marketpulse.duckdb"
+        run: |
+          dbt deps
+          dbt run --profiles-dir .
+          dbt test --profiles-dir .
+
+      # ── Export Gold tables to Parquet for Streamlit ──────────────────────
+      - name: Export Gold layer to Parquet
+        run: python scripts/export_gold.py
+
+      # ── Commit updated data files back to repo ───────────────────────────
+      - name: Commit updated data
+        run: |
+          git config user.name "MarketPulse Bot"
+          git config user.email "bot@marketpulse.ai"
+          git add data/
+          git diff --cached --quiet || git commit -m "chore: daily data refresh $(date -u '+%Y-%m-%d')"
+          git push
+
+      - name: Upload dbt artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-logs
+          path: dbt_project/logs/
+          retention-days: 7

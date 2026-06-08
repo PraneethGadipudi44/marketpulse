@@ -17,8 +17,9 @@ models:
         description: "RSI-14 should be between 0-100"
         tests:
           - accepted_range:
-              min_value: 0
-              max_value: 100
+              arguments:
+                min_value: 0
+                max_value: 100
 
   - name: silver_sentiment
     columns:
@@ -28,4 +29,5 @@ models:
       - name: sentiment_label
         tests:
           - accepted_values:
-              values: ["positive", "negative", "neutral"]
+              arguments:
+                values: ["positive", "negative", "neutral"]

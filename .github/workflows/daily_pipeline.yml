@@ -43,6 +43,8 @@ jobs:
 
       # ── Export Gold tables to Parquet for Streamlit ──────────────────────
       - name: Export Gold layer to Parquet
+        env:
+          PYTHONPATH: "."
         run: python scripts/export_gold.py
 
       # ── Commit updated data files back to repo ───────────────────────────

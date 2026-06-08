@@ -32,13 +32,13 @@ def main():
     con = duckdb.connect(str(DB_PATH))
     for table in GOLD_TABLES:
         out = GOLD_DIR / f"{table}.parquet"
-        con.execute(f"COPY gold.{table} TO '{out}' (FORMAT PARQUET)")
-        log.info("Exported gold.%s → %s", table, out)
+        con.execute(f"COPY main_gold.{table} TO '{out}' (FORMAT PARQUET)")
+        log.info("Exported main_gold.%s → %s", table, out)
 
     for table in SILVER_TABLES:
         out = SILVER_DIR / f"{table}.parquet"
-        con.execute(f"COPY silver.{table} TO '{out}' (FORMAT PARQUET)")
-        log.info("Exported silver.%s → %s", table, out)
+        con.execute(f"COPY main_silver.{table} TO '{out}' (FORMAT PARQUET)")
+        log.info("Exported main_silver.%s → %s", table, out)
 
     con.close()
     log.info("Gold + Silver export complete")

@@ -6,9 +6,11 @@ __pycache__/
 .env.*
 *.duckdb
 *.duckdb.wal
-data/bronze/*.parquet
-data/silver/*.parquet
-data/gold/*.parquet
+# Parquet data files ARE committed — GitHub Actions refreshes them daily
+# Uncomment below if you want to exclude them from the repo
+# data/bronze/*.parquet
+# data/silver/*.parquet
+# data/gold/*.parquet
 dbt_project/target/
 dbt_project/dbt_packages/
 dbt_project/logs/
